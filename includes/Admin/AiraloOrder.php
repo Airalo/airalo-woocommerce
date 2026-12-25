@@ -40,9 +40,16 @@ class AiraloOrder {
 			return;
 		}
 
-		$use_esim_cloud_share = ( new \Airalo\Admin\Settings\Option() )->fetch_option( \Airalo\Admin\Settings\Option::USE_ESIM_CLOUD_SHARE );
-
 		$payload = $this->get_order_payload( $wc_order );
+
+		// Nothing to order from Airalo (e.g. the order holds only non-Airalo
+		// products): leave the order untouched instead of calling the API with
+		// an empty payload and moving the order to on-hold.
+		if ( empty( $payload ) ) {
+			return;
+		}
+
+		$use_esim_cloud_share = ( new \Airalo\Admin\Settings\Option() )->fetch_option( \Airalo\Admin\Settings\Option::USE_ESIM_CLOUD_SHARE );
 
 		try {
 			if ( null === $this->airalo_client ) {
