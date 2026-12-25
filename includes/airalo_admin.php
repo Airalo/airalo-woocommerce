@@ -545,6 +545,14 @@ function airalo_admin_order_on_status( $order_id ) {
 			return;
 		}
 
+		// Skip orders without Airalo products, so stores that also sell other
+		// products don't get those orders moved to on-hold.
+		$airalo_order_items = ( new \Airalo\Admin\OrderItem( $order->get_items() ) )->get_airalo_order_items();
+
+		if ( empty( $airalo_order_items ) ) {
+			return;
+		}
+
 		// Provision on payment-confirmed status transitions for all orders (both admin-created and frontend).
 		// This is the path that covers asynchronous/redirect gateways, which are not yet paid when the
 		// thank-you page fires.
